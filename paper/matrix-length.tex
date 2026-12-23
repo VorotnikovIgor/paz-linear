@@ -1,0 +1,1720 @@
+\documentclass[11pt,oneside,reqno]{amsart}
+\usepackage[letterpaper,textwidth=154mm,textheight=222mm,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={A Linear Upper Bound in Paz’s Length Conjecture},
+ pdfauthor={Igor Vorotnikov, Nikita Glebskii, Alina Shipova, Igor Afanasev},pdfsubject={Matrix algebras and word length}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Hom}{Hom}
+\newcommand{\Mat}{\mathcal M}
+\newcommand{\id}{\mathrm{id}}
+\allowdisplaybreaks[1]
+\emergencystretch=1.5em
+% Preserve the spelling of names in the amsart author line.
+\makeatletter
+\let\amssetauthors\@setauthors
+\renewcommand{\@setauthors}{%
+  \begingroup\let\MakeUppercase\@firstofone\amssetauthors\endgroup}
+\makeatother
+\title{A Linear Upper Bound in Paz's Length Conjecture}
+\author[I. Vorotnikov]{Igor Vorotnikov\textsuperscript{1}}
+\author[N. Glebskii]{Nikita Glebskii\textsuperscript{2}}
+\author[A. Shipova]{Alina Shipova\textsuperscript{1}}
+\author[I. Afanasev]{Igor Afanasev\textsuperscript{2}}
+\dedicatory{\normalfont\footnotesize
+  \textsuperscript{1}\,HSE University\qquad
+  \textsuperscript{2}\,ITMO University}
+\date{}
+\subjclass[2020]{Primary 15A30, 16S50. Secondary 15A03, 16P90}
+\keywords{Matrix algebra, generating set, word length, noncommutative rank, minimal polynomial}
+
+\begin{document}
+\begin{abstract}
+Let $S$ generate the full matrix algebra $M_n(F)$ over an arbitrary
+field. Its length $\ell(S)$ is the least $k$ such that products of at
+most $k$ elements of $S$, including the empty product, span $M_n(F)$.
+We prove that $\ell(S)\le (3/\sqrt{2})n-2$. We also prove the sharp
+bound $\ell(S)\le 2n-2$ for $n\le 33$ and for odd $n\le 43$.
+The linear coefficient comes from comparing two estimates for the
+growth of the word spaces. A repeated minimum for right multiplication
+induces a cyclic action of the generators on a quotient. Counting
+extensions of normal words in its simple factors gives a lower bound
+for growth over an entire interval. Two constructions of generating
+pairs then convert the asymptotic bound into finite estimates involving
+the maximal degree of a minimal polynomial in the first word space.
+The three upper bounds have been verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $F$ be a field and $n\ge 1$. For a subset $S$ of $M_n(F)$ define
+\[
+  W_k(S)=\Span_F\{A_1\cdots A_j:0\le j\le k,\ A_i\in S\},
+  \qquad W_0(S)=FI .
+\]
+Here and throughout, generation is as a unital algebra. If $S$
+generates $M_n(F)$, then
+\[
+  \ell(S)=\min\{k\ge0:W_k(S)=M_n(F)\}
+\]
+is finite. In fact, equality of two consecutive spaces forces the
+filtration to stabilize, so $\ell(S)\le n^2-1$. The length problem
+asks how long strict growth can persist when these spaces arise from
+matrix products.
+
+\begin{theorem}\label{thm:main}
+For every field $F$, every positive integer $n$, and every generating
+set $S\subseteq M_n(F)$, one has
+\begin{equation}\label{eq:main}
+                 \ell(S)\le \frac{3}{\sqrt{2}}\,n-2.
+\end{equation}
+Furthermore,
+\begin{equation}\label{eq:sharp}
+                 \ell(S)\le 2n-2
+\end{equation}
+whenever $n\le 33$ or $n$ is odd and $n\le 43$.
+\end{theorem}
+
+Paz~\cite{paz1984} conjectured that \eqref{eq:sharp} holds for every
+$n$. The example of Laffey~\cite[p.~131]{laffey1986} shows that the
+coefficient and the constant term in that conjecture are sharp.
+Theorem~\ref{thm:main} gives a uniform linear bound with coefficient
+$3/\sqrt{2}\simeq 2.12132$ and determines the maximum length in the
+two stated ranges.
+
+\subsection{Previous results}
+Paz~\cite{paz1984} obtained a quadratic upper bound. Pappacena
+\cite{pappacena1997} reduced the order of growth to $O(n^{3/2})$,
+and Shitov~\cite[Theorem~3]{shitov2019} proved
+$\ell(S)\le 2n\log_2 n+4n-4$. For $n>1$, Sprung
+\cite[Theorem~A]{sprung2026} obtained the estimate
+\[
+       \ell(S)\le 2n\log_2 n-2n\log_2\log_2 n+5n .
+\]
+
+The sharp bound is known under several restrictions on the generators.
+Freedman, Gupta and Guralnick~\cite[Theorem~3.7(b)]{freedman1997}
+proved it when one generator has $n$ distinct eigenvalues.
+Guterman, Laffey, Markova and {\v S}migoc~\cite{guterman2018}
+established it in the presence of a nonderogatory matrix, that is,
+a matrix whose minimal polynomial has degree $n$.
+For pairs of complex matrices, the bound was proved through order
+five by Longstaff, Niemeyer and Panaia~\cite{longstaff2006} and
+in order six by Lambrou and Longstaff~\cite{lambrou2009}.
+Shitov~\cite{shitov2025} proved it through order seven over arbitrary
+fields, even for families generating proper subalgebras. The algebra
+itself also matters. For instance, Markova~\cite{markova2005} showed
+that the maximum length for the algebra of all upper-triangular
+matrices of order $n$ is $n-1$.
+
+A related problem asks when words of \emph{exactly} one length span
+the full algebra. This question arises in the quantum version of
+Wielandt's inequality studied by Sanz, P{\'e}rez-Garc{\'i}a, Wolf and
+Cirac~\cite{sanz2010} and by Micha{\l}ek and Shitov~\cite{michalek2019}.
+If words of some positive length span $M_n(F)$, Shitov~\cite{shitov2026}
+proved that words of every length at least $n^2+2n-3$ do so.
+In the present problem one may adjoin $I$ to $S$ without changing
+any $W_j(S)$. This operation lets us pad a shorter product to length
+$j$, a step that need not be available for the original alphabet.
+
+\subsection{An extremal pair}
+For completeness, we give the lower bound $2n-2$ using a shift
+and a matrix unit. For $n\ge2$ put
+\[
+            J=\sum_{i=1}^{n-1}E_{i,i+1},\qquad R=E_{n,1}.
+\]
+Then $J^aRJ^b=E_{n-a,1+b}$ for $0\le a,b<n$.
+These products of length at most $2n-2$ give every matrix unit
+except $E_{1,n}$, which equals $J^{n-1}$. On the other hand,
+every word of length at most $2n-3$ has equal entries in positions
+$(1,n-1)$ and $(2,n)$. This holds for powers of $J$, and the two
+entries vanish for words containing $R$ because $RJ^aR$ is zero
+unless $a=n-1$, when it equals $R$. Thus $\ell(\{J,R\})=2n-2$.
+In particular the maximum length is determined exactly in both
+ranges of \eqref{eq:sharp}.
+
+\subsection{Reduction to an algebraically closed field}
+For any extension $K/F$, identify $M_n(F)$ with its image in
+$M_n(K)$. The $K$-span of the words of length at most $j$ is the
+scalar extension of $W_j(S)$. Its dimension is unchanged, as is seen
+by taking a basis of words and a nonzero minor of their coordinate
+matrix. Thus generation and length are unchanged. We take $K$ to be
+an algebraic closure of $F$ and write
+\[
+ \Mat=M_n(K),\quad V=\Span_K(S\cup\{I\}),\quad L_j=V^j,
+\]
+and denote the dimensions and their increments by
+\[
+ X_j=\dim_K L_j,\quad w_j=X_j-X_{j-1}\quad(j\ge1),
+\]
+with $L_0=KI$. The product of subspaces denotes the span of all
+products. In particular $L_aL_b=L_{a+b}$. We set $\ell=\ell(S)$.
+An ordered basis $A=(A_a)_{a\in\Lambda}$ of $V$ containing $I$ gives
+a finite alphabet with the same word spaces, even when $S$ is infinite.
+
+\subsection{Structure of the proof}
+The first objective is
+\begin{equation}\label{eq:preliminary}
+               2(\ell-1)^2<9n^2\qquad(n\ge2).
+\end{equation}
+For a proposed value of $\ell$, the increments $w_j$ have a total
+of $n^2-1$. A small increment forces repeated values in a table
+of minimum dimensions associated with right multiplication by $V$.
+The repetitions give a sequence of nested subspaces. We show that
+either each transition adds at least $n$ dimensions, or a large
+irreducible representation satisfies a prescribed collection of
+relations. In the latter case we use its normal words to estimate
+several consecutive increments of $X_j$. At the midpoint of the
+resulting interval these estimates are incompatible with
+$2(\ell-1)^2\ge9n^2$.
+
+Sections~\ref{sec:tools}--\ref{sec:area} prove \eqref{eq:preliminary}.
+The difference between the additive constants in \eqref{eq:preliminary}
+and \eqref{eq:main} is significant in small orders. In
+Section~\ref{sec:degree} we show that if \eqref{eq:sharp} fails, then
+the maximal degree $D$ of a minimal polynomial in $V$ is at most
+$n/2$. Section~\ref{sec:transfer} uses pairs of arbitrarily large order
+to exploit this restriction. The resulting two inequalities, one
+depending on $\lceil n/D\rceil$ and one on $\lceil\ell/(D-1)\rceil$,
+give the theorem in Section~\ref{sec:conclusion}.
+
+\section{Normal words and ranks of block matrices}\label{sec:tools}
+
+\subsection{Normal words}
+Order words first by length and then lexicographically. For a tuple
+$B=(B_a)_{a\in\Lambda}$ of $b\times b$ matrices over a field $\Omega$,
+call a word \emph{normal} if its evaluation at $B$ is outside the
+$\Omega$-span of evaluations of earlier words. Normal words give a
+basis adapted to the word filtration. In particular, if $B$ generates
+$M_b(\Omega)$, there are exactly $b^2$ normal words. Every contiguous
+factor of a normal word is normal, since replacing a factor by earlier
+words gives earlier words in the same context. For every nonempty
+word $v$, the characteristic polynomial of $v(B)$ expresses
+$v(B)^b$ in terms of lower powers. Thus $v^b$ is never normal.
+
+Khrystik~\cite{khrystik2026} studies how the number of distinct
+factors of a finite word constrains the powers it can contain and
+applies this relation to the length of associative algebras.
+For our purposes we need a count for a whole family of words,
+including families obtained by deleting initial letters.
+
+\begin{lemma}\label{lem:language}
+Let $\mathcal N$ be a set of words over $\Lambda$, closed under
+contiguous factors. Suppose it contains at most $j$ words of length
+$j\ge1$ and contains no $b$-th power of a nonempty word, where
+$b\ge1$. Then
+\[
+           |\mathcal N|\le (b+2)j
+                       \left(\sum_{a=0}^{j}|\Lambda|^a\right)^2 .
+\]
+\end{lemma}
+\begin{proof}
+If there are no words of length $j$ the assertion follows at once.
+Otherwise let $p_i$ count distinct prefixes of length $i$ of the
+words of length $j$. Since $1=p_0\le\cdots\le p_j\le j$, there is
+an $i<j$ with $p_i=p_{i+1}$. In every length-$j$ window the first
+$i$ letters therefore determine the next letter. Sliding the window
+one place at a time determines the word up to its last $j$ letters
+from its length and its first $j$ letters.
+
+A word of length at least $(b+2)j$ would have two equal length-$j$
+windows among those starting at positions $0,\ldots,j$. If the
+distance between them is $a$, then $1\le a\le j$. Comparing the two
+windows and successively moving both starting positions one place
+to the right forces agreement for at least $ba$ letters, since
+there is still room for a full window at each comparison. The word
+therefore contains $b$ successive copies of a block of length $a$.
+This is impossible. There are at most $(b+2)j$ choices for the
+length, and recording the two ends of length at most $j$ gives the
+claimed bound.
+\end{proof}
+
+\subsection{An eventual rank formula}
+We give a proof of the form of the noncommutative rank formula needed
+here. The proof uses a semilinear map to establish the divisibility
+of the maximum rank of a block matrix by the number of block rows.
+The same map will control the dimensions of simple factors in
+Section~\ref{sec:action}.
+
+\begin{theorem}\label{thm:block}
+Let $U,W$ be finite-dimensional spaces over an infinite field $k$,
+and let $\mathcal B\subseteq\Hom_k(U,W)$ be a linear subspace. Write
+$\mathcal B Z=\sum_{B\in\mathcal B}B(Z)$ and put
+\[
+             \delta=\max_{Z\subseteq U}(\dim Z-\dim\mathcal B Z),
+\]
+where the maximum is over subspaces. For every sufficiently large
+integer $q$ the maximum rank of a $q\times q$ block matrix with
+entries in $\mathcal B$, acting from $U^q$ to $W^q$, equals
+$q(\dim U-\delta)$.
+\end{theorem}
+
+\begin{proof}
+Choose a spanning tuple $B_1,\ldots,B_v$ of $\mathcal B$ and take
+independent variables $y_{aij}$ for $1\le a\le v$ and $0\le i,j<q$.
+Adjoin a further variable $z$ and put $E=k(y_{aij},z)$. Define
+\[
+   (Y_a)_{ij}=z^{[j<i]}y_{aij},\qquad
+   (\mathcal R x)_j=\sum_{a,i}(Y_a)_{ij}B_a x_i ,
+\]
+where the exponent is $1$ when $j<i$ and $0$ otherwise. The
+coefficients $(Y_a)_{ij}$ are algebraically independent over $k(z)$.
+Consequently $\mathcal R$ has the maximum rank, by the minor criterion
+and infinitude of $k$. All spaces in this calculation are extended
+to $E$.
+
+Let $\sigma$ fix $k(z)$ and advance both indices of the variables
+$y_{aij}$ by one modulo $q$. On each direct sum use the
+$\sigma$-semilinear map
+\[
+         (Tx)_{i+1}=z^{[i=q-1]}\sigma(x_i)
+           \qquad\text{(indices modulo \(q\))}.
+\]
+Here $\sigma$ acts on coordinates in a basis over $k$. The wrap
+factors in $Y_a$ give $\mathcal R T=T\mathcal R$, and $T^q=z\id$.
+On any invariant subspace, or invariant subquotient, of dimension $d$
+let $D$ denote the matrix of the semilinear map. Then
+\[
+ D\,\sigma(D)\cdots\sigma^{q-1}(D)=z I_d.
+\]
+Taking determinants and the order at $z=0$ gives
+$q\,\operatorname{ord}_{z=0}\det D=d$, since $\sigma$ preserves
+this order. In particular the nullity $\nu$ of $\mathcal R$ is
+divisible by $q$.
+
+For any $Z\subseteq U$, the image of $Z^q$ lies in $(\mathcal B Z)^q$,
+so $\nu\ge q\delta$. To bound $\nu$ in the other direction, take a
+generic vector $x$ in the kernel, using $\nu$ independent parameters
+as coordinates in an $E$-basis. Over the resulting rational function
+field let $Z$ be the span of its $q$ components, $a=\dim Z$,
+$b=\dim\mathcal B Z$ and $d=\dim U$. Then $a-b\le\delta$.
+Indeed a basis of $Z$ may be specialized over $k$ while preserving
+both ranks, by avoiding finitely many zeros and poles of minors.
+
+There are at most $ad+a(q-a)$ independent coordinates in $x$ over
+$k(z)$, by choosing $a$ independent components and expressing the
+others in this basis. With $x$ fixed, the equations
+$\mathcal R x=0$ impose $qb$ independent linear conditions on the
+$N=vq^2$ coefficients of the $Y_a$. Each output component has image
+$\mathcal B Z$, and distinct components use disjoint variables.
+Solving for $qb$ entries over $k(z,x)$ leaves at most $N-qb$
+independent entries. The coefficients together with $x$ recover all $\nu$ parameters,
+so counting transcendence degrees over $k(z)$ gives
+\[
+    N+\nu\le ad+a(q-a)+N-qb,\qquad
+    \nu\le q\delta+a(d-a).
+\]
+For $q>d^2$, divisibility of $\nu$ forces $\nu=q\delta$.
+\end{proof}
+
+\section{Minimizing pairs and repeated values}\label{sec:cuts}
+
+For subspaces $P,R\subseteq\Mat$ put
+\[
+  \eta(P,R)=\min_{U\subseteq R}\bigl(\dim(UV+P)-\dim U\bigr),
+  \qquad \rho(i,s)=\eta(L_i,L_s).
+\]
+The minimum is equivalently taken over pairs $(U,Z)$ with
+$U\subseteq R$ and $UV+P\subseteq Z$, with objective
+$\dim Z-\dim U$. At a minimum $Z=UV+P$. We shall use the least
+and the greatest minimizing pairs in the componentwise inclusion
+order. Both exist, since sums and intersections of minimizing
+pairs are minimizing by the dimension formula.
+
+The function $\eta$ is increasing in its first argument and decreasing
+in its second, both in the weak sense. For $P\subseteq P'$ and
+$R\subseteq R'$ it satisfies
+\begin{equation}\label{eq:submod}
+  \eta(P,R)+\eta(P',R')\le\eta(P',R)+\eta(P,R').
+\end{equation}
+Indeed, intersect and add minimizing pairs from the right-hand side.
+Applying the same operations to minimizers on the left shows that
+the least pairs are nested as both constraints increase, and likewise
+for the greatest pairs. In particular an equality of two rows of
+$\rho$ persists in all later columns, and an equality of two columns
+persists in all earlier rows.
+
+For $s<\ell$ one has $\rho(0,s)=1$. The zero input gives the upper
+bound. Equality to zero would give $I\in U=UV\subseteq L_s$, which
+would imply $U=\Mat$. Other useful bounds, obtained with inputs
+$L_{s-1}$ and $L_s$, respectively, are
+\begin{equation}\label{eq:cutjump}
+  \rho(s,s)\le w_s\quad(s\ge1),\qquad
+  \rho(i,s)\le w_{s+1}\quad(i\le s+1).
+\end{equation}
+
+\begin{lemma}\label{lem:transport}
+Let $(U,Z)$ and $(U',Z')$ be minimizing pairs for $(P,R)$ and
+$(P',R')$, respectively. If $A\in\Mat$ satisfies $A U\subseteq R'$ and $AP\subseteq Z'$,
+then
+\[
+                     AU\subseteq U',\qquad AZ\subseteq Z'
+\]
+provided the first pair is least or the second pair is greatest.
+\end{lemma}
+\begin{proof}
+Write $A^{-1}$ for inverse image under left multiplication.
+The pairs
+\[
+ (U\cap A^{-1}U', Z\cap A^{-1}Z'),\qquad (U'+AU,Z'+AZ)
+\]
+are feasible for the respective constraints because left and right
+multiplication commute. The sum of their objectives is unchanged,
+by rank-nullity for $(x,y)\mapsto Ax+y$ on the two direct sums.
+Both pairs therefore minimize. Either extremality assumption gives
+the inclusions.
+\end{proof}
+
+\begin{lemma}\label{lem:propagation}
+If $a<b$ and $\rho(a,b)=\rho(a+1,b)$, then
+\[
+   \rho(j,s)=\rho(a,s)\qquad
+     (s\ge b,\ a\le j\le a+1+s-b).
+\]
+\end{lemma}
+\begin{proof}
+Let $(U_s,Z_s)$ be greatest at $(L_a,L_s)$. The row equality
+persists by \eqref{eq:submod}, so a minimizing pair for $(L_{a+1},L_s)$
+also minimizes for $(L_a,L_s)$. Hence $L_{a+1}\subseteq Z_s$.
+Lemma~\ref{lem:transport} applied to consecutive columns gives
+$VZ_s\subseteq Z_{s+1}$ because $VU_s\subseteq L_{s+1}$ and
+$VL_a=L_{a+1}\subseteq Z_{s+1}$. Therefore
+$L_{a+1+s-b}\subseteq Z_s$, as required.
+\end{proof}
+
+We next describe the consequence of two repetitions in the table.
+Suppose
+\begin{equation}\label{eq:repetition}
+ \begin{gathered}
+  i<k\le s,\quad s+1<\ell,\qquad
+  \rho(i,k)=\rho(i+1,k),\quad \rho(i,s)=\rho(i,s+1)=h<n,\\
+  c=i+s-k+1,\qquad m=\min\{j:\rho(j,s)=h\}.
+ \end{gathered}
+\end{equation}
+Then $m\le i<c\le s$, and
+\begin{equation}\label{eq:rectangle}
+      \rho(j,s)=\rho(j,s+1)=h\qquad(m\le j\le c).
+\end{equation}
+Indeed, apply Lemma~\ref{lem:propagation} at $(i,k)$ and use
+monotonicity and \eqref{eq:submod}. Moreover, the entries of column
+$s$ increase strictly through row $m$, so $m<h$. For if rows $a,a+1$
+coincided for some $a<m$, the equality would extend to row $a+2$
+in column $s+1$ by propagation. As long as the new row is at most
+$m$, it has the same value in the two columns by \eqref{eq:submod}.
+Repeating the argument forces equality from $a$ to $m$ in column
+$s$, contrary to the definition of $m$.
+
+For $m\le j\le c$ take the least pairs $(U_j,Z_j)$ for
+$(L_j,L_{s+1})$. They are nested and contained in a common minimizing
+pair $(U_*,Z_*)$ for $(L_c,L_s)$, since this pair minimizes for each
+of these constraints by \eqref{eq:rectangle}. In particular
+$U_j\subseteq L_s$. For $m\le j<c$, Lemma~\ref{lem:transport} gives
+\begin{equation}\label{eq:leftmove}
+      VU_j\subseteq U_{j+1},\qquad VZ_j\subseteq Z_{j+1}.
+\end{equation}
+The equality of the objectives gives
+$\dim U_{j+1}/U_j=\dim Z_{j+1}/Z_j$. We will bound from below
+the rank of the map between these two quotients induced by $I$.
+
+\section{The action on a quotient and the rank of a transition}\label{sec:action}
+
+Fix the data in \eqref{eq:repetition} and a row $m\le j<c$.
+Write $U=U_j$, $Z=Z_j$, $U'=U_{j+1}$ and $Z'=Z_{j+1}$.
+Number the letters so that $A_1=I$. For each letter define
+\[
+      R_a\colon U'/U\longrightarrow Z'/Z,\qquad
+                   x+U\longmapsto xA_a+Z .
+\]
+These maps are well defined by feasibility. We shall relate $\rk R_1$
+to the orders of the simple factors of a second family of maps,
+obtained by multiplying on the left.
+
+\subsection{The quotient construction}
+Let $q$ be a sufficiently large prime. Use the field $E$, matrices
+$Y_a$, automorphism $\sigma$ and shift $T$ in the proof of
+Theorem~\ref{thm:block}, with $k=K$. For a subspace $P\subseteq\Mat$
+write $P^{[q]}$ for $q$ copies after extension to $E$, arranged as a
+row of $n\times n$ blocks. Right multiplication by
+\[
+                G=\sum_a Y_a\otimes A_a
+\]
+is invertible, as seen by setting $Y_1=I_q$ and the other coefficients
+to zero. It commutes with $T$. For $0\le r\le c$ the image of
+$L_r^{[q]}$ in the quotient by $L_{s+1}^{[q]}G$ has dimension
+\begin{equation}\label{eq:image}
+ \dim_E\bigl((L_r^{[q]}+L_{s+1}^{[q]}G)/L_{s+1}^{[q]}G\bigr)
+                  =q\rho(r,s+1).
+\end{equation}
+Indeed, apply Theorem~\ref{thm:block} to the space of maps
+$x\mapsto xA+L_r$ from $L_{s+1}$ to $\Mat/L_r$, for $A\in V$.
+The maximum deficiency is $X_r-\rho(r,s+1)$, so the generic rank
+is $q(X_{s+1}-X_r+\rho(r,s+1))$. Subtracting
+$qX_{s+1}$ and adding $qX_r$ gives \eqref{eq:image}.
+One choice of $q$ works for all the finitely many indices.
+
+For any minimizing pair $(U_0,Z_0)$ in the rectangle
+\eqref{eq:rectangle}, the space
+\[
+                      Z_0^{[q]}/U_0^{[q]}G
+\]
+has dimension $qh$. Its projection to the quotient by
+$L_{s+1}^{[q]}G$ contains the image of $L_m^{[q]}$, of dimension $qh$
+by \eqref{eq:image}. The projection is therefore an isomorphism onto
+this common image, which we denote by $H$. This holds also for
+$(U_*,Z_*)$. Write $\pi$ for the ambient quotient map.
+
+By \eqref{eq:leftmove}, multiplication on the left by $A_a$ takes
+$Z^{[q]}$ to $(Z')^{[q]}$ and $U^{[q]}G$ to $(U')^{[q]}G$.
+Using the identifications with $H$ gives operators $\Phi_a$ on $H$.
+The same action can be computed on representatives in $Z_*^{[q]}$.
+In fact, any such representative is congruent to one in $Z^{[q]}$
+modulo $U_*^{[q]}G$, and $VU_*\subseteq L_{s+1}$.
+Consequently
+\[
+       \Phi_a\pi(x)=\pi(A_ax)\qquad(x\in Z_*^{[q]}).
+\]
+In particular the shift descends to $H$, commutes with the $\Phi_a$,
+and satisfies $T^q=z\id$. With $C=\pi(L_0^{[q]})$ one obtains
+\begin{equation}\label{eq:orbit}
+ H_r:=\sum_{|w|\le r}w(\Phi)C=\pi(L_r^{[q]}),\qquad
+ \dim_E H_r=q\rho(r,s+1)\quad(0\le r\le c).
+\end{equation}
+Indeed, through length $c$ all intermediate words at $A$ belong
+to $L_c\subseteq Z_*$. Evaluating them on rows with $I$ in one block position and zeros elsewhere
+gives the spanning vectors of the right-hand side. This also shows
+that every polynomial relation over $K$ of degree at most $c$ on $A$
+annihilates $C$ at $\Phi$. The first full orbit is $H_m$, since the
+columns agree through row $m$. The subspace $C$ is $T$-stable.
+
+\subsection{Simple factors}
+Let $\Omega$ be an algebraic closure of $E$. A simple factor of $\Phi$
+means an irreducible subquotient in a composition series for the
+tuple on $H\otimes_E\Omega$. Its dimension will be called its order.
+In a basis of the factor the induced matrices $B_a$ generate the full
+matrix algebra over $\Omega$. This is the algebra form of Burnside's
+irreducibility theorem~\cite{burnside1905}. We recall the argument.
+If a unital
+algebra acts irreducibly on $W$ over an algebraically closed field,
+every commuting operator is scalar by considering an eigenspace.
+For a basis $v_1,\ldots,v_b$ of $W$, the image of
+$X\mapsto(Xv_1,\ldots,Xv_b)$ is a submodule of $W^b$. A proper
+submodule is killed by a nonzero module map $W^b\to W$, since
+$W^b$ is a sum of copies of a simple module. Such a map is a scalar
+combination of the coordinate projections. Evaluating at the identity
+would contradict independence of the $v_i$. Thus every endomorphism
+occurs. Also every polynomial relation of $\Phi$ over $K$ holds on $B$.
+
+\begin{lemma}\label{lem:smallfactor}
+If every simple factor has order less than $q$, then every one
+has order at most $h$.
+\end{lemma}
+\begin{proof}
+Filter $H$ over $E$ by subspaces stable both under the letters and
+under $T$, with successive sections admitting no proper nonzero such
+subspace. Each section has dimension $a q$, $1\le a\le h$, by the
+determinant calculation in Theorem~\ref{thm:block}. In one section
+choose a minimal nonzero $E$-subspace $W$ invariant under the letters.
+The sum of $T^i W$ for $0\le i<q$ is the whole section. Each summand
+is simple for the letters alone, and the sum is a direct sum of a
+subcollection, by successively adjoining summands.
+
+All absolute simple factors of $W$ have the same dimension.
+Here are details that also apply to inseparable extensions.
+The $E$-algebra $\mathcal A$ generated on $W$ is simple. Indeed,
+the regular left module embeds into $W^{\dim W}$ by evaluation
+on a basis. It is thus a direct sum of copies of $W$. A proper
+two-sided ideal annihilates the nonzero quotient of the regular
+module, hence annihilates a copy of the faithful module $W$.
+It is zero. Thus on each absolute simple factor, restriction to
+$\mathcal A$ is faithful, and the $\Omega$-span of its image is
+the full matrix algebra.
+
+For $r\ge1$ consider the multilinear polynomial
+\[
+ \mathcal F_r=\sum_{\tau\in\mathfrak S_r}\operatorname{sgn}(\tau)
+       y_0x_{\tau(1)}y_1\cdots x_{\tau(r)}y_r .
+\]
+It vanishes on matrices of order $b$ if $b^2<r$, by alternation.
+If $r\le b^2$, choose distinct matrix units $x_i=E_{u_i v_i}$
+and put $y_0=E_{a u_1}$, $y_i=E_{v_i u_{i+1}}$ for $1\le i<r$,
+$y_r=E_{v_r d}$. Only the identity permutation contributes, giving
+$E_{ad}$. These arguments hold in every characteristic. If two
+absolute factors had different orders, taking $r$ one more than the
+smaller order squared would give an identity on $\mathcal A$ by
+faithfulness on the smaller factor. By multilinearity it would hold
+on the full matrix algebra of the larger factor, a contradiction.
+
+The same orders occur for $T^iW$, since this is a semilinear change
+of representation and $\sigma$ extends to $\Omega$. The multiset of simple factors is independent of the composition
+series, so we may compute it by refining this filtration after scalar
+extension. Hence the common order $b$ divides $aq$. Since $q$ is prime and $b<q$, we have
+$b\mid a$, proving the assertion.
+\end{proof}
+
+\subsection{A rank bound from the generic pencil}
+\begin{proposition}\label{prop:transition}
+For all sufficiently large primes $q$ the construction above has the
+following property. If every simple factor has order less than $q$, then
+\begin{equation}\label{eq:transition}
+      \rk R_1=\dim(U'+Z)-\dim Z\ \ge n .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We use the following three steps. Small factors give a polynomial
+identity on the quotient. This identity forces two pencils to be
+singular at a common parameter. A dimension count then identifies a
+square subquotient of the second pencil.
+
+\smallskip
+\noindent\emph{The polynomial identity.}
+By Lemma~\ref{lem:smallfactor} the absolute factors have order
+at most $h<n$. Put $r=(n-1)^2+1$. Since the tuple $A$ generates
+$\Mat$, we may replace the variables of $\mathcal F_r$ by polynomials
+over $K$ in the letters so that evaluation at $A$ gives any prescribed
+matrix unit. Adding the substitutions for the diagonal units gives
+a polynomial $f$ with $f(A)=I$ and $f(\Phi)$ zero on every absolute
+simple factor. It follows that $f(\Phi)^{qh}=0$, by applying it to a
+composition series. For every $P\in\Mat$ there is therefore a
+polynomial $f_P$ with
+\begin{equation}\label{eq:separate}
+                f_P(A)=P,\qquad f_P(\Phi)=0.
+\end{equation}
+Indeed, multiply $f^{qh}$ on the left by a polynomial representing $P$.
+The vanishing descends to $E$ by injectivity of scalar extension.
+
+\smallskip
+\noindent\emph{A common singularity.}
+Put $G(t)=tI_{nq}-G$, $Z_1(t)=tI_q-Y_1$ and $Z_a(t)=-Y_a$ for
+$a\ne1$. In fixed bases of the two quotients define
+\[
+             \Delta(t)=\det\left(\sum_a Z_a(t)^{\mathsf T}
+                                      \otimes R_a\right).
+\]
+The transpose occurs because multiplication on the right acts on
+rows of blocks. The determinant is nonzero as a polynomial.
+Indeed, at $G$ the induced map from $(U'/U)^{[q]}$ to
+$(Z'/Z)^{[q]}$ is injective, because
+$Z^{[q]}\cap (U')^{[q]}G=U^{[q]}G$ by the isomorphisms defining $H$.
+It is square, and replacement of $G$ by $G(t)$ is an invertible
+change of the independent coefficients over $K(z,t)$.
+
+We claim that $\Delta(\lambda)=0$ at every eigenvalue $\lambda$ of
+$G$ in $\Omega$. Suppose otherwise. The substitution $Y_1\mapsto tI_q-Y_1$, $Y_a\mapsto-Y_a$
+for $a\ne1$ defines an automorphism of $E(t)$ over $K(z,t)$.
+It takes the quotient construction and \eqref{eq:separate} to
+their counterparts for $G(t)$, since the coefficients of $f_P$
+belong to $K$. There is a concrete rule for computing the resulting
+action. After multiplying a representative in $Z^{[q]}$ on the left
+by a letter, the result lies in $(Z')^{[q]}$. Subtract $D G(t)$ to
+bring it back into $Z^{[q]}$, taking $D$ in $q$ copies of a fixed
+complement of $U$ in $U'$. The system for $D$ has determinant
+$\Delta(t)$ up to a nonzero scalar. Hence if the input is regular at
+$\lambda$, the correction is regular there too. Starting with any
+$x\in L_0^{[q]}$ constant in $t$, induction on words, followed by
+linearity and \eqref{eq:separate}, gives
+\[
+        P x-D_P(t)G(t)\in U^{[q]}G(t),
+         \qquad D_P(t)\ \text{regular at }\lambda .
+\]
+Here and in the next calculation the spaces are extended to the
+indicated function field. The correction terms accumulate on the
+right because left and right multiplication commute.
+
+Let $B_0\ne0$ be the coefficient of the highest pole of $G(t)^{-1}$
+at $\lambda$. It exists since $G(\lambda)$ is singular. Then
+$B_0 G(\lambda)=G(\lambda)B_0=0$. Multiplying the last inclusion
+by $G(t)^{-1}$ and taking the leading pole coefficient gives
+\begin{equation}\label{eq:pole}
+                    P x B_0\in U^{[q]}
+                   \qquad(P\in\Mat)
+\end{equation}
+over $\Omega$. This uses only the constant linear equations defining
+$U$.
+
+Every nonzero left eigenvector of $G$ has blocks spanning the whole
+space of rows of length $n$, provided $q>n^2+1$. Indeed, if their
+span has dimension $a<n$, its images under right multiplication by
+the letters span a space of dimension at least $a+1$, by generation
+and $I\in V$. Over $K(z)$ the entries of the eigenvector have
+transcendence degree at most $an+a(q-a)$, by choosing independent
+blocks. With these entries and $\lambda$ fixed the eigenvector equations
+impose at least $q(a+1)$ independent linear conditions on the
+$N=|\Lambda|q^2$ independent entries of the $Y_a$. It would follow that
+\[
+       N\le an+a(q-a)+1+N-q(a+1)<N .
+\]
+Now take $x$ to select a nonzero block row of $B_0$. The blocks of
+a nonzero row of $xB_0$ span all rows by this argument.
+Using matrix units for $P$ in \eqref{eq:pole} places these rows
+in any desired position with all other rows zero. This forces
+$U=\Mat$, contrary to $U\subseteq L_s\ne\Mat$. The claim follows.
+
+\smallskip
+\noindent\emph{The rank of the coefficient of the identity.}
+Fix an eigenvalue $\lambda$ of $G$ and write $Z_a^\circ=Z_a(\lambda)$.
+The tuple of matrices $Z_a^\circ$ has transcendence degree at least
+$N-1$ over $K(z)$, since adjoining $\lambda$ recovers all the $Y_a$.
+The two matrices
+\begin{equation}\label{eq:twopencils}
+      \sum_a (Z_a^\circ)^{\mathsf T}\otimes A_a^{\mathsf T},
+       \qquad \sum_a (Z_a^\circ)^{\mathsf T}\otimes R_a
+\end{equation}
+are singular.
+
+For every subspace $D\subseteq U'/U$ one has
+$\dim\sum_a R_aD\ge\dim D$. Indeed, if $\widetilde D$ is its
+preimage in $U'$, the pair
+$(\widetilde D,Z+\widetilde D V)$ is feasible for $(L_j,L_{s+1})$,
+so its objective is at least $h$. If equality holds for a nonzero
+proper $D$, split the family into two square diagonal blocks by
+using $D$ and $\sum_a R_aD$ as the first coordinate spaces.
+Both diagonal families have the same dimension inequality, by
+restriction and passage to preimages. At least one remains singular
+after the substitution in \eqref{eq:twopencils}. Repeating gives a
+square family $(D_a)$ of order $b\le n^2$ with singular substitution,
+full total image, and
+\begin{equation}\label{eq:strict}
+     \dim\sum_a D_a W>\dim W
+                 \qquad (0\ne W\subsetneq K^b).
+\end{equation}
+In particular $\rk D_1\le\rk R_1$. These properties persist over
+$\Omega$. A violation of \eqref{eq:strict} would give two subspaces
+of equal intermediate dimension with all images of the first in the
+second. Choosing basis matrices with one fixed identity minor for
+each gives polynomial equations over $K$ for their entries and the
+image coordinates. A solution over $\Omega$ gives one over $K$
+by algebraic closedness. The family $(A_a^{\mathsf T})$ also has
+\eqref{eq:strict} and full total image since it contains $I$ and
+generates $\Mat$.
+
+Take nonzero kernel vectors of the first matrix in
+\eqref{eq:twopencils} and of the singular substitution for $(D_a)$.
+Write their blocks as $u_i,v_i$ and put
+\[
+  W=\Span_\Omega\{(u_i,v_i):1\le i\le q\},\qquad
+  W'=\sum_a(A_a^{\mathsf T}\oplus D_a)W,\qquad
+  d=\dim W,\quad d'=\dim W'.
+\]
+Then $d'\ge d$, by projecting to the first summand and intersecting
+with the second. Indeed both the projected subspace and the
+intersection have images of at least their own dimensions.
+The two vectors together require at most $d(n+b)+d(q-d)$ parameters.
+With them fixed the kernel equations impose $qd'$ independent
+linear conditions, one set per block row, on the entries of the
+$(Z_a^\circ)^{\mathsf T}$. Here the entries are treated as
+unknowns over the field generated by the two vectors. Any further
+algebraic relations can only lower the transcendence degree. Hence
+\[
+          N-1\le d(n+b)+d(q-d)+N-qd'.
+\]
+Taking $q>(n+n^2)^2+1$ forces $d'=d$. If $d=n+b$, normalize one
+nonzero coordinate in each kernel vector to one. The two scalar
+rescalings preserve $d,d'$ by the corresponding block diagonal
+isomorphism. Then the bound on
+the number of parameters improves to $(n+b)q-2$, giving the
+impossible inequality $N-1\le N-2$.
+
+Thus $W$ is proper. Equality in the projection and intersection
+estimates, in both orders, shows that both projections are full by
+\eqref{eq:strict}, since both are nonzero. Both intersections are
+zero, since a full intersection would give the entire direct sum.
+It follows that $n=b$ and $W$ is the graph of an isomorphism.
+The projections of $W'$ are full as well, and $\dim W'=n$.
+Thus $W'$ is also the graph of an isomorphism. The inclusion
+$(I\oplus D_1)W\subseteq W'$ shows that $D_1$ is invertible.
+We conclude that $\rk R_1\ge n$.
+\end{proof}
+
+\begin{corollary}\label{cor:chain}
+Suppose that in \eqref{eq:repetition} all the simple factors in the
+quotient construction have order bounded independently of the prime
+$q$, for every transition $m\le j<c$. Then
+\[
+                         X_s\ge n(c-m)+X_m.
+\]
+\end{corollary}
+\begin{proof}
+Take $q$ above the bounds for the finitely many transitions.
+Proposition~\ref{prop:transition} gives
+$\dim U_{j+1}\ge n+\dim(U_{j+1}\cap Z_j)$.
+The intersection contains $U_j$, since $I\in V$.
+For the first transition it also contains $L_m$. In fact
+$L_mV=L_{m+1}\subseteq Z_{m+1}$, so adjoining $L_m$ to
+$U_{m+1}$ preserves feasibility and minimality forces containment.
+Summing and using $U_c\subseteq L_s$ proves the bound.
+\end{proof}
+
+\section{Continuation along a cyclic orbit}\label{sec:continuation}
+
+We now obtain a family of lower bounds on the increase of $X_j$ over
+an interval, with a separate term for its last increment.  There are
+two lengths in the argument.  A matrix of polynomials of degree at most
+$p$ acts on the right of rows of words, and these rows are extended on
+the left by up to $t$ letters.  Taking a matrix of
+polynomials allows $t$ to exceed $p$.
+
+Throughout, $K$ is infinite.  Let $\Lambda$ be the finite alphabet indexing $A=(A_a)_{a\in\Lambda}$.
+Write $\mathcal P=K\langle x_a:a\in\Lambda\rangle$ for the free
+associative algebra with identity and $\mathcal P_j$ for its subspace
+of polynomials of degree at most $j$.  Thus $\mathcal P_j(A)=L_j$.
+For this section the following properties of the cyclic orbit suffice.
+Over an extension $E$ of $K$ let $H$ have dimension $hq$, where
+$q\ge 1$.  Let $T$ be an invertible semilinear map on $H$ such that
+every $T$-stable subspace has dimension divisible by $q$.  Suppose
+$\Phi_a\in\End_E(H)$ commute with $T$, and $C\subseteq H$ is a
+$T$-stable subspace.  For $U\subseteq H$ put
+\[
+   \mathcal W_j U=\sum_{|w|\le j}w(\Phi)U,\qquad
+   H_j=\mathcal W_j C .
+\]
+Assume that $m$ is the first index with $H_m=H$ and that
+\begin{equation}\label{cont:seed}
+   f\in\mathcal P_c,\quad f(A)=0
+   \quad\Longrightarrow\quad f(\Phi)C=0 .
+\end{equation}
+Let $B$ be a tuple over an extension $\Omega$ of $K$, indexed by
+$\Lambda$, generating $M_b(\Omega)$ as a unital $\Omega$-algebra.
+The condition on $B$ is
+\begin{equation}\label{cont:quotient}
+   f\in\mathcal P,\quad f(\Phi)=0
+   \quad\Longrightarrow\quad f(B)=0 .
+\end{equation}
+In both implications the coefficients of $f$ belong to $K$.
+
+\begin{proposition}\label{prop:continuation}
+Suppose that $h=m+1+e$ with $e\ge 0$, and that
+\[
+  l\ge\max\{1,m\},\qquad l+h-1\le c,\qquad l+2h-1\le\ell .
+\]
+Assume further that
+\[
+  \rho(m,j)\ge\min\{h,\ell-j\}\qquad(0\le j<\ell).
+\]
+There exists a bound $D_0$, depending only on $|\Lambda|$ and $l$,
+such that if $b>D_0$, then for all integers $p,t$ with
+$e<p\le t$ and $p+t<h$ one has
+\begin{equation}\label{cont:cost}
+  hp+t(l+1)
+     \le X_{l+p}-X_l+t\bigl(X_{l+p}-X_{l+p-1}\bigr).
+\end{equation}
+\end{proposition}
+
+\subsection{Two simultaneous rank conditions}
+
+Fix $p,t$ as in the proposition and set
+\[
+  r_p=h-1-p,\quad r_t=h-1-t,\quad R=H_{r_p},\quad P=H_{r_t} .
+\]
+In particular $t\le r_p<m$ and $p\le r_t<m$.  We shall use the identities
+\begin{equation}\label{cont:degrees}
+   l+t+r_t=l+p+r_p=l+h-1\le c .
+\end{equation}
+
+\begin{lemma}\label{cont:joint}
+For every sufficiently large $N$ there is a matrix
+$Q\in M_N(\mathcal P_p)$ with evaluations $G=Q(A)$ and $J=Q(\Phi)$
+such that
+\begin{align}
+   P^N+J R^N &=H^N, \label{cont:cover}\\
+   \dim_K\mathcal D &\le N(X_{l+p}-hp),\label{cont:kernel}
+\end{align}
+where $\mathcal D=\{y\in L_{l+t}^N:yG\in L_{l+p}^N\}$.
+Here superscript $N$ denotes a direct sum, written as columns in
+\eqref{cont:cover} and rows in \eqref{cont:kernel}.
+\end{lemma}
+
+\begin{proof}
+First consider the $E$-space of maps from $R$ to $H/P$ spanned
+by the restrictions of $w(\Phi)$ modulo $P$ for $|w|\le p$.
+By Theorem~\ref{thm:block}, a surjective matrix of these maps exists
+at every sufficiently large size provided that for each $U\subseteq R$
+\begin{equation}\label{cont:cut}
+  \dim_E(P+\mathcal W_p U)-\dim_E U
+                 \ \ge\ \dim_E H-\dim_E R .
+\end{equation}
+Indeed, the span of the images of $U$ in the quotient is
+$(P+\mathcal W_p U)/P$.
+
+It suffices to test \eqref{cont:cut} on $T$-stable $U$.  To see this,
+minimize the left side over subspaces of $R$ and take a minimizer
+of largest dimension.  The function being minimized is submodular,
+since $U\mapsto P+\mathcal W_p U$ preserves sums and maps an
+intersection into the intersection of the images.  Hence the sum
+of two minimizers is a minimizer.  All the $H_j$ are $T$-stable,
+and $T$ is a semilinear isomorphism commuting with the letters.
+Thus $TU$ has the same value as $U$.  Maximality of the dimension
+gives $TU=U$.
+
+The spaces $H_j$ strictly increase up to $H_m$, since an equality
+at consecutive indices would give a subspace invariant under all
+letters.  As $C\ne 0$, divisibility of dimensions gives
+$\dim_E H_j\ge(j+1)q$ for $j\le m$.  In particular
+\[
+    \dim_E H-\dim_E R\le (h-r_p-1)q=pq .
+\]
+If $P+\mathcal W_p U=H$, inequality \eqref{cont:cut} follows from
+$U\subseteq R$.  Otherwise, for $T$-stable $U$ consider the spaces
+$\mathcal W_j(C+U)$.  They eventually fill $H$, and the space at
+$j=p$ is contained in $P+\mathcal W_p U$ since $p\le r_t$.  Hence
+each of the first $p$ inclusions is strict, and each increases the
+dimension by at least $q$.  This proves \eqref{cont:cut} and gives
+\eqref{cont:cover} with polynomial coefficients initially in $E$.
+
+For the row condition consider the maps
+\[
+   L_{l+t}\longrightarrow M_n(K)/L_{l+p},\qquad
+   y\longmapsto yz+L_{l+p}\qquad (z\in L_p).
+\]
+Given $U\subseteq L_{l+t}$, set $Y_j=U L_j+L_{l+j}$
+for $0\le j\le p$.  Then $Y_j\subseteq L_{l+t+j}$,
+and $Y_{j+1}=Y_jV+L_{l+j+1}$.  For $j<p$ we have
+\begin{align*}
+ \dim_K Y_{j+1}-\dim_K Y_j
+    &\ge \rho(l+j+1,l+t+j)\\
+    &\ge \rho(m,l+t+j)\ge h .
+\end{align*}
+Here $m\le l$ and $l+t+p+h\le l+2h-1\le\ell$.
+Summing gives
+\[
+   \dim_K(U L_p+L_{l+p})-\dim_K U\ge hp .
+\]
+For the maps into the quotient this says that the dimension of $U$
+minus the dimension of the span of its images is at most $X_{l+p}-hp$.
+Theorem~\ref{thm:block} therefore gives \eqref{cont:kernel} for
+some matrix $G$ with entries in $L_p$ at every sufficiently large
+size.  Every such entry has a representative in $\mathcal P_p$.
+
+Finally, regard the coefficients of all the entries of $Q$ as
+independent variables.  The two rank conditions are each witnessed
+by a nonzero minor polynomial, one over $E$ and one over $K$.
+Their product is nonzero over $E$.  Since $K$ is infinite, it is
+nonzero at some point with all coordinates in $K$.  This gives
+both conditions for the same $Q$.
+\end{proof}
+
+\subsection{Transfer of polynomial rows}
+
+Fix $N>0$ and $Q$ as in Lemma~\ref{cont:joint}.  A row
+$Y\in\mathcal P_{l+t}^N$ will be called admissible if there is a row
+$Z\in\mathcal P_{l+p}^N$ satisfying
+\begin{equation}\label{cont:admissible}
+    Y(A)G=Z(A),\qquad
+    Y(\Phi)J\big|_{R^N}=Z(\Phi)\big|_{R^N}.
+\end{equation}
+A row of endomorphisms acts by summing its values on a column.
+The admissible rows form a $K$-subspace $\mathcal A$, with
+$\mathcal P_l^N\subseteq\mathcal A$ by taking $Z=YQ$.
+Also $Y(A)\in\mathcal D$ for every $Y\in\mathcal A$, so
+$L_l^N\subseteq\mathcal D$.
+
+\begin{lemma}\label{cont:rows}
+For $Y\in\mathcal A$ the following implications hold.
+\begin{enumerate}
+\item If $Y(A)=0$, then $Y(B)=0$.
+\item If $\deg Y\le l+t-1$ and $Y(A)G\in L_{l+p-1}^N$, then
+      $x_aY\in\mathcal A$ for every $a\in\Lambda$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For any $f\in\mathcal P_i$ with $f(A)=0$ and $i+j\le c$,
+\begin{equation}\label{cont:transfer}
+     f(\Phi)H_j=0 .
+\end{equation}
+Indeed, apply \eqref{cont:seed} to $fw$ for all words $w$ of
+length at most $j$.  If $Y(A)=0$, then also $Z(A)=0$ in
+\eqref{cont:admissible}.  By \eqref{cont:degrees} and
+\eqref{cont:transfer}, $Y(\Phi)$ vanishes on $P^N$ and $Z(\Phi)$
+vanishes on $R^N$.  Thus $Y(\Phi)$ vanishes on $P^N+JR^N=H^N$.
+Each entry vanishes separately on $H$, so \eqref{cont:quotient}
+proves the first assertion.
+
+For the second assertion choose $Z'\in\mathcal P_{l+p-1}^N$
+with $Z'(A)=Y(A)G$.  The row $Z-Z'$ vanishes at $A$ and has
+degree at most $l+p$.  By \eqref{cont:transfer}, its evaluation at
+$\Phi$ vanishes on $R^N$.  Thus $Z'$ may replace $Z$ in
+\eqref{cont:admissible}.  Multiplying both equalities on the left by
+the corresponding letter gives \eqref{cont:admissible} for $x_aY$
+with representative $x_aZ'$.
+\end{proof}
+
+The second implication uses the same quotient
+$L_{l+p}/L_{l+p-1}$ at every step.  This will allow us to count
+all failures of extension in a single space, even when they occur
+at different word lengths.
+
+\subsection{Normal suffixes and leading terms}
+
+Order the alphabet and use the length-lexicographic order on words.
+Let $\mathcal N$ be the set of normal words of $B$ over $\Omega$.
+For $1\le t\le l$ put
+\[
+   \Sigma_t=\{w:|w|=l,\ \text{there exists }v
+                    \text{ with } |v|=t,\ vw\in\mathcal N\}.
+\]
+Write $a_l=\sum_{j=0}^l|\Lambda|^j$.  We claim that
+\begin{equation}\label{cont:suffix}
+    b>D_0:=2l a_l^3+1\quad\Longrightarrow\quad
+    |\Sigma_t|\ge l+1\qquad (1\le t\le l).
+\end{equation}
+To see this, delete the first $t$ letters from every word in
+$\mathcal N$, retaining the empty word when the length is at most
+$t$.  The resulting set $\mathcal N'$ is closed under taking
+contiguous factors.  Indeed, any nonempty factor still has at least
+$t$ letters to its left in the original normal word, and adjoining
+the $t$ immediately preceding letters gives another normal word.
+Also $\mathcal N'\subseteq\mathcal N$, and its words of length $l$
+are precisely $\Sigma_t$.  No nonempty word has its $b$-th power in
+$\mathcal N'$.  If $|\Sigma_t|\le l$, Lemma~\ref{lem:language} gives
+\[
+   b^2=|\mathcal N|\le a_l|\mathcal N'|
+               \le (b+2)l a_l^3 .
+\]
+The first inequality counts the discarded prefixes.  The displayed
+bound is impossible for $b>D_0$, proving \eqref{cont:suffix}.
+
+\begin{proof}[Proof of Proposition~\ref{prop:continuation}]
+The inequality $t\le r_p<m\le l$ allows us to apply
+\eqref{cont:suffix}.  Order the monomials in a polynomial row by
+their word first and then by their coordinate in $\{1,\ldots,N\}$.
+Call $(w,i)$ a leading pair if it is the largest monomial of a
+nonzero row of $\mathcal A$.  The ordering is preserved by prefixing
+every word by the same letter.  Also, the length of a leading word
+is the degree of its row.
+
+There are $N|\Sigma_t|$ initial pairs $(w,i)$ with $w\in\Sigma_t$,
+all of them leading pairs since $\mathcal P_l^N\subseteq\mathcal A$.
+Call one of them blocked if for some word $v$ of length less than
+$t$ and some letter $a$, the pair $(vw,i)$ is leading but
+$(avw,i)$ is not.  Denote the number of blocked pairs by $\beta$.
+
+For each blocked pair choose such $v,a$ and a row $Y$ with
+leading pair $(vw,i)$.  The chosen leading pairs are distinct,
+as the coordinate and the last $l$ letters recover the initial
+pair.  We claim the corresponding products $Y(A)G$ are linearly
+independent modulo $L_{l+p-1}^N$.  Otherwise take a nontrivial
+combination whose product is in $L_{l+p-1}^N$.  The resulting row
+has degree at most $l+t-1$, and its leading pair is the largest
+one appearing with nonzero coefficient.  By Lemma~\ref{cont:rows}
+it can be prefixed by its missing letter, contradicting the choice
+of that pair.  All products lie in $L_{l+p}^N$, so
+\begin{equation}\label{cont:blocked}
+     \beta\le N(X_{l+p}-X_{l+p-1}).
+\end{equation}
+
+For each unblocked pair $(w,i)$, every $(vw,i)$ with $|v|\le t$
+is leading, by induction on $|v|$.  Choose a word $v$ of length
+$t$ with $vw$ normal for $B$.  For $1\le j\le t$, take the suffix
+$v_j$ of $v$ of length $j$ and select an admissible row with
+leading pair $(v_jw,i)$.  These leading words are normal since
+they are factors of $vw$.  All selected pairs are distinct, by
+their lengths, coordinates and last $l$ letters.
+
+The evaluations at $A$ of these rows are independent modulo $L_l^N$.
+Indeed, if a nontrivial combination $Y$ satisfies $Y(A)\in L_l^N$,
+choose $Y_0\in\mathcal P_l^N$ with $Y_0(A)=Y(A)$.
+Lemma~\ref{cont:rows} applied to $Y-Y_0$ gives $Y(B)=Y_0(B)$.
+But in the leading coordinate of $Y$ this equality expresses a
+normal word of length greater than $l$ as a linear combination of
+earlier words, a contradiction.  Since all evaluations at $A$ lie
+in $\mathcal D$, \eqref{cont:kernel} yields
+\[
+ t\bigl(N|\Sigma_t|-\beta\bigr)
+    \le \dim_K\mathcal D-NX_l
+    \le N(X_{l+p}-hp-X_l).
+\]
+Insert \eqref{cont:suffix} and \eqref{cont:blocked} and divide by
+$N$ to obtain \eqref{cont:cost}.
+\end{proof}
+
+\section{Dimension estimates and the linear coefficient}\label{sec:area}
+
+\begin{proposition}\label{prop:preliminary}
+Let $V$ be a generating subspace of $M_n(K)$ containing the identity,
+with $K$ algebraically closed and $n\ge2$. If $\ell$ is the least index
+such that $V^\ell=M_n(K)$, then $2(\ell-1)^2<9n^2$.
+\end{proposition}
+
+We argue by contradiction. Throughout this section put $M=\ell-1$
+and assume
+\begin{equation}\label{eq:large}
+                9n^2\le 2M^2,\qquad\text{so that}\qquad
+                M\ge \tfrac{21}{10}n .
+\end{equation}
+We first locate the repeated values needed in Section~\ref{sec:action}.
+We then use Proposition~\ref{prop:continuation} to rule out large
+simple factors.
+
+\subsection{Choosing an increment}
+Let $g$ be the first positive index with $w_g\le g$. Such an index
+exists since the spaces stabilize. For $j<g$ we have
+\begin{equation}\label{eq:triangle}
+                   X_j\ge (j+1)(j+2)/2 .
+\end{equation}
+Choose $u$ minimal among the values $w_k$ with $k\ge1$,
+$w_k\le k$ and $k+w_k<M$, and fix a realizing $k$.
+
+To justify this choice, put $a=\lceil 74n/100\rceil$. We have
+$2a\le M$ and $a(M-a)>n^2$, since $a\le n$ and
+$0.74(2.1-0.74)>1$. If there were no eligible increment below $a$,
+we would have $g\ge a$ and
+$w_j\ge\min(a,M-j)$ for $a\le j\le M$. Otherwise the smaller
+increment would itself be eligible. Summing from $a$ to $M$ and
+using \eqref{eq:triangle} at $a-1$ would give $X_M\ge a(M-a)>n^2$.
+Thus $u$ exists and
+\[
+       1\le u\le g\le k,\qquad k+u<M,\qquad u<0.74n .
+\]
+Here $g<u$ would make $w_g$ a smaller eligible increment.
+Minimality also gives
+\begin{equation}\label{eq:lowerw}
+                 w_j\ge\min(u,M-j)\qquad(u\le j\le M).
+\end{equation}
+Summing from $g$ to $M$ yields
+\begin{equation}\label{eq:profile}
+       g^2+2(M-g)u\le 2n^2+u^2.
+\end{equation}
+Indeed the sum including $X_{g-1}$ is at least
+$g(g+1)/2+(M-u-g+1)u+u(u-1)/2$. Subtracting $(g-u)^2$
+in \eqref{eq:profile} gives $u(M-u)\le n^2\le 2M^2/9$.
+Since $2u<M$, this implies
+\begin{equation}\label{eq:third}
+                              3u\le M .
+\end{equation}
+
+\subsection{Choosing the two repetitions}
+The entries $\rho(0,k),\ldots,\rho(k,k)$ increase weakly from $1$
+to at most $w_k=u\le k$ by \eqref{eq:cutjump}. Let $i$ be the
+last index with $i<k$ and $\rho(i,k)=\rho(i+1,k)$. The remaining
+$k-i-1$ steps are strict, so
+\[
+                         \rho(i,k)+k-i-1\le u.
+\]
+The sequence $\rho(i,j)$ for $k\le j\le M$ is positive and
+nonincreasing. Since $k+u<M$, it too has a repeated value. Choose
+the last $s$ with $k\le s<M$ and $\rho(i,s)=\rho(i,s+1)=h$.
+Then $\rho(i,j)\ge\ell-j$ for $s<j\le M$, by counting the strict
+decreases after $s+1$. In particular $s+h\ge M$.
+
+Take $c,m$ as in \eqref{eq:repetition}. Combining the preceding
+inequalities with \eqref{eq:rectangle} yields
+\begin{equation}\label{eq:chosen}
+ \begin{gathered}
+   m<h\le u,\qquad k+h\le i+1+u,\qquad
+   c=i+s-k+1\ge s+h-u\ge M-u,\\
+   \rho(m,j)\ge\min(h,\ell-j)\qquad(0\le j<\ell).
+ \end{gathered}
+\end{equation}
+For the last assertion, use monotonicity up to column $s$, and
+persistence of the equality of rows $m,i$ thereafter.
+
+\subsection{Bounding the simple factors}
+Consider any of the quotient actions in Section~\ref{sec:action}
+and any absolute simple factor $B$ of order $b$. It satisfies
+\eqref{cont:quotient}, and the action satisfies \eqref{cont:seed}.
+We show that $b$ is bounded independently of $q$.
+
+If $m+g\le c$, every relation of degree at most $g$ at $A$ holds
+at $\Phi$, by applying it to $H_m$ as in \eqref{cont:transfer}.
+Hence it holds at $B$. In particular a word of length $g$ that is
+normal for $B$ is normal for $A$, since a reduction at $A$ uses
+only earlier words and coefficients in $K$. Thus $B$ has at most
+$w_g\le g$ normal words of length $g$. Lemma~\ref{lem:language}
+bounds $b^2$ by a constant times $b+2$, as desired.
+
+Suppose now that $c<m+g$. Put
+\[
+            l=M-u-h,\qquad e=h-m-1 .
+\]
+Equations \eqref{eq:third} and \eqref{eq:chosen} give
+$l\ge u\ge h>m$, $l+h\le c$, $l+e<g$ and $l+2h\le M$.
+We also have $h\ge4$. Otherwise
+\[
+                1\le M-u-g\le c-g<m<h\le3 .
+\]
+Then $M-u-g=1$, $u\ge h=3$, and $M\ge7$. Substituting
+$u=M-g-1$ into \eqref{eq:profile} gives
+\[
+      M^2/2\le g^2+(M-g)^2\le 2n^2+1\le 4M^2/9+1 ,
+\]
+which is impossible for $M\ge7$.
+
+If $b>D_0$ as in Proposition~\ref{prop:continuation}, all the
+inequalities \eqref{cont:cost} hold. Set
+\[
+  r=\left\lfloor\frac{h-1}{2}\right\rfloor,\qquad
+  J=l+1-h,\qquad Y_p=X_{l+p}-X_l-hp\quad(0\le p\le r).
+\]
+For $1\le p\le r$ take $t=h-1-p$, so $t\ge p$. If $p>e$, using
+$w_{l+p}=h+Y_p-Y_{p-1}$ in \eqref{cont:cost} gives
+\begin{equation}\label{eq:step}
+                    (t+1)Y_p\ge t(Y_{p-1}+J).
+\end{equation}
+If $p\le e$, then $l+p<g$, hence $w_{l+p}\ge l+p+1$.
+In this range $Y_p\ge Y_{p-1}+J$ and $Y_0=0$, so
+\eqref{eq:step} still holds.
+
+The dependence of $t$ on $p$ makes \eqref{eq:step} telescope.
+Dividing by $t(t+1)$ and summing through $p$ gives
+\[
+           \frac{Y_p}{t}\ \ge\ J\sum_{a=h-p}^{h-1}\frac1a
+                    \ \ge\ \frac{2pJ}{h+t}.
+\]
+The second inequality follows by comparing the harmonic and
+arithmetic means. At $p=r$, either $t=r$ or $t=r+1$, so
+$6rt\ge(h-2)(h+t)$ and
+\begin{equation}\label{eq:midpoint}
+                         3Y_r\ge(h-2)J.
+\end{equation}
+
+We now keep the actual increments from $l+1$ to $l+r$ in the
+dimension count. Since $l<g$ and $l+r\le M-u$, \eqref{eq:triangle}
+and \eqref{eq:lowerw} imply
+\[
+ n^2\ge X_M\ge
+ \frac{(l+1)(l+2)}2+hr+Y_r+(M-u-l-r)u+\frac{u(u-1)}2 .
+\]
+Using $l\ge u$ and $M=l+u+h$, we deduce
+\[
+       2n^2\ge l^2+2u(u+h)-u^2+2(h-u)r+2Y_r .
+\]
+The coefficient of $r$ is nonpositive. Use $2r\le h-1$,
+\eqref{eq:midpoint}, and set $x=M-3u\ge0$, $z=u-h\ge0$.
+Substitution of $J=x+1+2z$ gives
+\begin{align*}
+ 0\ \ge\ 2n^2-\tfrac49 M^2
+    &\ge \tfrac59 x^2-\tfrac43 x+\tfrac43 xz+z^2
+                   +\tfrac{h-5}{3}z+\tfrac{2(h-2)}3\\
+    &\ge -\tfrac45-\tfrac1{36}+\tfrac43>0 .
+\end{align*}
+The last line follows by completing the squares in $x$ and $z$
+and using $h\ge4$. This contradiction proves $b\le D_0$ in the
+case $c<m+g$.
+
+\begin{proof}[Conclusion of the proof of Proposition~\ref{prop:preliminary}]
+By Corollary~\ref{cor:chain}, \eqref{eq:chosen} and $m<h\le g$,
+\begin{align*}
+ X_s &\ge n(c-m)+X_m\\
+     &\ge n(s-u+1)+n(h-m-1)+(m+1)(m+2)/2\\
+     &\ge n(s-u+1)+h(h+1)/2 .
+\end{align*}
+Indeed, each of $m+2,\ldots,h$ is at most $n$. Put $v=M-s\le h$.
+The last $v$ increments contribute at least $v(v-1)/2$ by
+\eqref{eq:lowerw}. Since $h(h+1)+v(v-1)\ge 2v^2$, it follows that
+\[
+       n(M-u)\le n^2+v(n-v)\le\tfrac54 n^2 .
+\]
+But $M\ge 2.1n$ and $u<0.74n$ give $M-u>1.36n$.
+This contradiction proves \eqref{eq:preliminary}.
+\end{proof}
+
+\section{Minimal polynomials in the first word space}\label{sec:degree}
+
+We work over an algebraically closed field \(K\). Let \(E=K^n\),
+let \(V\subseteq M_n(K)\) be a generating subspace containing \(I\),
+and put \(L_j=V^j\), with \(L_0=KI\). Write \(\mu_A\) for the minimal
+polynomial of \(A\).
+
+\begin{proposition}\label{prop:degree}
+If \(L_{2n-2}\ne M_n(K)\), then
+\[
+  3\le D\le \frac n2,
+  \qquad D=\max_{A\in V}\deg\mu_A .
+\]
+\end{proposition}
+
+The main point is the upper bound. For fixed \(A\in V\) we construct a
+monic annihilating polynomial by successively choosing factors \(x-c\).
+Each factor will decrease the rank of the current product by at least
+two. To find such a factor, we must relate the rank on the whole of
+\(E\) to the rank on the image of a possibly singular matrix representing
+a trace functional.
+
+\subsection{A trace functional and vector orbits}
+
+Assume throughout this section that \(L_{2n-2}\ne M_n(K)\), so \(n\ge2\).
+By nondegeneracy of the trace pairing, there is a nonzero \(T\in M_n(K)\)
+such that
+\[
+  \tr(XT)=0\qquad (X\in L_{2n-2}).
+\]
+For any nonzero subspace \(U\subseteq E\), the spaces \(L_jU\) grow
+strictly until they equal \(E\). Indeed, equality at any step makes
+the space invariant under \(V\), hence under \(M_n(K)\). In particular
+\(L_{n-1}u=E\) for every nonzero \(u\in E\).
+
+\begin{lemma}\label{deg:rank}
+For every \(X\in L_n\), either \(XT=0\) or \(\rk(XT)\ge2\).
+\end{lemma}
+
+\begin{proof}
+First take \(X\in L_{n-1}\). If \(XT=u\varphi\) with \(u\ne0\)
+and \(0\ne\varphi\in E^*\), then
+\[
+  \varphi(Yu)=\tr(YXT)=0\qquad(Y\in L_{n-1}),
+\]
+contrary to \(L_{n-1}u=E\).
+
+We claim that in fact \(L_{n-2}u=E\) for every \(u\ne0\).
+If this fails for some \(u\ne0\), then \(F_i=L_i u\) for
+\(0\le i\le n-1\) form a complete flag with \(\dim F_i=i+1\),
+by strict growth. For each \(i<n-1\) the
+elements of \(V\) preserving \(F_i\) form a proper linear subspace.
+Since \(K\) is infinite, we can choose \(B\in V\) outside their union.
+Then \(F_{i+1}=F_i+BF_i\), and hence \(u,Bu,\ldots,B^{n-1}u\)
+span \(E\). For each \(c\in K\) it follows that
+\(E=Ku+(B-cI)E\), so \(\dim\ker(B-cI)\le1\).
+
+Choose a monic polynomial \(q\) of least degree with \(q(B)T=0\).
+Its degree is between \(1\) and \(n\), since the characteristic
+polynomial of \(B\) annihilates \(B\). Write \(q=(x-c)p\) over \(K\).
+Then \(p(B)T\ne0\) has image in \(\ker(B-cI)\), giving a rank-one
+product with \(p(B)\in L_{n-1}\). This contradicts the first paragraph
+and proves the claim. Now for \(X\in L_n\) the same trace calculation
+applies with \(Y\in L_{n-2}\), proving the lemma.
+\end{proof}
+
+Set
+\[
+  U_i=L_i\im T,\qquad g_i=\dim U_i .
+\]
+In particular \(g_0\ge2\) by Lemma~\ref{deg:rank}. Suppose that
+\(P\in L_e\) and \(a\) is the least index such that \(PU_a\ne0\).
+Choose a word \(w\) of length \(a\) in \(V\) with \(PwT\ne0\).
+For each \(0\le j<a\), write \(w=yz\) with \(z\) of length \(j+1\).
+Then \(zT\) maps into \(U_{j+1}\), and \(Py\) vanishes on \(U_j\) by
+minimality of \(a\). Thus \(PwT\) factors through \(U_{j+1}/U_j\).
+Hence \(g_{j+1}-g_j\ge\rk(PwT)\) for \(0\le j<a\). If \(e+a\le n\),
+then \(\rk(PwT)\ge2\) by Lemma~\ref{deg:rank}, and summation gives
+\begin{equation}\label{deg:growth}
+  g_j\ge 2+2j\qquad(0\le j\le a).
+\end{equation}
+
+\subsection{Kernels of products of shifts}
+
+Fix \(A\in V\). We count the factors in a product of shifts \(A-cI\)
+with multiplicity. A subproduct is obtained by deleting any selection
+of factors, and the empty product is \(I\). All such factors commute.
+
+\begin{lemma}\label{deg:kernel}
+Let \(P\) be a product of \(d\) shifts that annihilates \(U_i\), and
+suppose no proper subproduct annihilates \(U_i\). If
+\[
+  i\le b,\qquad d\le b+1,\qquad i+d\le n+1,
+\]
+then \(\dim(U_b\cap\ker P)\ge2d\).
+\end{lemma}
+
+\begin{proof}
+We induct on \(i\). For \(i=0\) put \(Q=I\). For \(i>0\) choose a
+shortest subproduct \(Q\) of \(P\) annihilating \(U_{i-1}\).
+Let \(e\) be its number of factors and \(h=d-e\). In either case,
+using the induction hypothesis for \(i>0\), we have
+\(\dim(U_b\cap\ker Q)\ge2e\).
+
+Starting from \(Q\), multiply by the remaining \(h\) factors in any
+order. Each of the last \(\min(h,b+1-i)\) steps increases the dimension
+of the kernel inside \(U_b\) by at least two. To verify this, write
+\(P=CHM\), where \(M\) is the current product, \(H\) is the next
+shift and \(C\) has at most \(b-i\) factors. By minimality of \(P\)
+there is an \(X\in L_i\) with \(CMXT\ne0\). Since \(d-1+i\le n\),
+Lemma~\ref{deg:rank} gives \(\rk(CMXT)\ge2\). Now
+\[
+  \im(CXT)\subseteq U_b\cap\ker(HM),\qquad
+  \rk(MCXT)=\rk(CMXT)\ge2 .
+\]
+Indeed, \(HMCXT=PXT=0\). Restricting \(M\) to \(U_b\cap\ker(HM)\)
+gives the asserted increase.
+
+If \(h\le b+1-i\), the resulting dimension is at least \(2e+2h=2d\).
+Otherwise \(i>0\), and \(Q\) is a proper subproduct of \(P\). Hence
+\(QU_{i-1}=0\) but \(QU_i\ne0\). Since \(e+i\le n\),
+\eqref{deg:growth} applied to \(Q\) gives \(g_{i-1}\ge2i\).
+As \(U_{i-1}\subseteq U_b\cap\ker Q\), the final \(b+1-i\)
+steps give dimension at least \(2i+2(b+1-i)\ge2d\).
+\end{proof}
+
+\begin{lemma}\label{deg:contact}
+Let \(P\ne0\) be a product of \(d\) shifts with \(2d\le n+1\).
+For every integer \(k\ge0\) such that
+\[
+   k\ge d-1,\qquad k+d+\rk P>n,
+\]
+there exists \(X\in L_k\) with \(PXT\ne0\).
+\end{lemma}
+
+\begin{proof}
+We induct on \(d\), the assertion for \(d=0\) following from \(T\ne0\).
+Let \(d\ge1\) and suppose \(PU_k=0\). Put \(b=d-1\).
+Since \(U_k\subseteq\ker P\ne E\), strict growth gives
+\[
+   g_b\le g_k-(k-b)\le n-\rk P-k+b<2d .
+\]
+For a proper subproduct \(Q\) with \(e<d\) factors, we have \(Q\ne0\).
+Since \(n-e\ge e-1\) and \(\rk Q>0\), the induction hypothesis
+with \(k'=n-e\) gives \(QU_{n-e}\ne0\).
+If \(QU_b=0\), its first nonzero action occurs at an index \(a\)
+with \(b<a\le n-e\). Equation~\eqref{deg:growth} would give
+\(g_b\ge2+2b=2d\). Thus no proper subproduct annihilates \(U_b\).
+Since \(b+d=2d-1\le n\), Lemma~\ref{deg:kernel} with \(i=b\)
+now gives \(g_b\ge2d\), a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:degree}]
+For the upper bound, start with \(P=I\) and maintain
+\[
+  2d+r\le n,\qquad r=\rk P,
+\]
+where \(d\) is the number of shifts in \(P\). If \(r>0\), set
+\(k=n+1-d-r\). Then \(k\ge d+1\), and Lemma~\ref{deg:contact}
+supplies \(X\in L_k\) with \(PXT\ne0\). The space \(\im P\) is
+\(A\)-invariant. Its dimension is \(r\), so the characteristic polynomial
+of the restriction of \(A\) to this space annihilates \(PXT\) on the
+left. Choose a monic polynomial \(q\) of least degree with
+\(q(A)PXT=0\), and write \(q=(x-c)p\). We have \(\deg p\le r-1\), whence
+\[
+  p(A)PX\in L_{r-1+d+k}=L_n .
+\]
+By minimality and Lemma~\ref{deg:rank}, \(p(A)PXT\) has rank at least
+two. Its image lies in \(\im P\cap\ker(A-cI)\), so
+\[
+  \rk\bigl((A-cI)P\bigr)\le r-2 .
+\]
+Replacing \(P\) by \((A-cI)P\) preserves the inequality and strictly
+decreases the rank. At termination we have a monic polynomial
+annihilating \(A\) of degree at most \(n/2\). This holds for each
+\(A\in V\).
+
+For the lower bound, suppose \(D\le2\). Then \(X^2\in V\) for all
+\(X\in V\), and expanding \((X+Y)^2\) yields \(XY+YX\in V\).
+In a word of length \(m\), adjacent letters may therefore be
+interchanged at the cost of a sign modulo \(L_{m-1}\), and any word
+with a repeated letter belongs to \(L_{m-1}\). This holds also in
+characteristic two.
+
+For \(1\le j\le 2n-2\), choose a word
+\(w=X_1\cdots X_{j+1}\notin L_j\). Such a word exists since
+\(L_j=L_{j+1}\) would imply \(L_j=M_n(K)\).
+The \(j+1\) words obtained by deleting one letter are linearly
+independent modulo \(L_{j-1}\). Indeed, left multiplication by \(X_i\)
+takes the \(i\)-th deletion to \(\pm w\) modulo \(L_j\), and every other
+deletion to zero modulo \(L_j\). Consequently
+\[
+  \dim L_{2n-2}\ge 1+\sum_{j=1}^{2n-2}(j+1)=n(2n-1)>n^2 ,
+\]
+a contradiction.
+\end{proof}
+
+\section{From asymptotic bounds for pairs to finite bounds}\label{sec:transfer}
+
+Let $K$ be algebraically closed and let $S$ generate $M_n(K)$, where
+$n\ge 2$. Write $V=W_1(S)$, $L_j=V^j$, $L_0=KI$, and $\ell=\ell(S)$.
+Put
+\[
+ D=\max_{X\in V}\deg\mu_X,\qquad d=D-1,
+\]
+where $\mu_X$ is the minimal polynomial of $X$ over $K$. Since $V$
+contains a nonscalar matrix, $d\ge 1$.
+
+\begin{proposition}\label{prop:transfer}
+Suppose that $\alpha\ge 2$ and that, for each $\varepsilon>0$, every
+generating pair of $M_N(K)$ has length at most
+$(\alpha+\varepsilon)N$ for all sufficiently large $N$.
+Then the following estimates hold.
+\begin{enumerate}
+\item For every integer $k\ge 0$ with $kD<n$,
+\begin{equation}\label{amp:shift}
+ \ell\le \alpha(n-k-1).
+\end{equation}
+\item For every integer $h\ge 0$ with $L_h\ne M_n(K)$,
+\begin{equation}\label{amp:weighted}
+ h+1+\left\lceil\frac{h+1}{d}\right\rceil\le \alpha n.
+\end{equation}
+In particular, $\ell+\lceil\ell/d\rceil\le\alpha n$.
+\end{enumerate}
+\end{proposition}
+
+\noindent\emph{Proof of Proposition~\ref{prop:transfer}.}
+The two estimates arise from different choices of a generating pair in
+a larger matrix algebra. In the first construction a scalar shift reduces
+the order of the pair. In the second, the degree bound limits the number
+of letters that a single factor in a compressed product can contribute.
+
+\subsection{Products of moments}
+
+Take linear maps $B\colon K^n\to K^N$ and $C\colon K^N\to K^n$,
+and a matrix $P\in M_N(K)$. Set
+\[
+ Q=BC,\qquad H_j=CP^jB\quad(j\ge 0).
+\]
+We call the $H_j$ the moments of this representation. If the moments
+generate $M_n(K)$ as a unital algebra, the unital algebra $\mathcal A$
+generated by $P,Q$ contains $BXC$ for every $X\in M_n(K)$. Indeed,
+\[
+ B H_{j_1}\cdots H_{j_r} C
+   = QP^{j_1}Q\cdots P^{j_r}Q,
+\]
+and $BIC=Q$ handles the empty product.
+
+Conversely, for a word $w=P^{j_1}Q P^{j_2}Q\cdots QP^{j_r}$ with
+$r\ge 1$ and $j_i\ge 0$, we have
+\begin{equation}\label{amp:compress}
+ CwB=H_{j_1}\cdots H_{j_r},\qquad |w|+1=\sum_{i=1}^r(j_i+1).
+\end{equation}
+Assume that both the moments and the pair generate their respective
+full algebras. Write $\lambda=\ell(\{P,Q\})$. For any proper $L_h$ there
+is a word $w$ of length at most $\lambda$ with $CwB\notin L_h$.
+Otherwise $CM_N(K)B\subseteq L_h$, since words of length at most
+$\lambda$ span $M_N(K)$. By \eqref{amp:compress} this includes every
+nonempty product of moments. Together with $I\in L_h$ these products
+span $M_n(K)$, a contradiction.
+
+For both constructions fix a basis $A_1,\ldots,A_s$ of $V$ and put
+\[
+ A(z)=\sum_{i=0}^s A_i z^i,\qquad A_0=I.
+\]
+We let an integer $m$ tend to infinity with $s$ fixed, and write
+$t=m+1-s$.
+
+\subsection{Interpolation after scalar shifts}
+
+Fix $k$ as in \eqref{amp:shift}. Every $X\in V$ admits $u\in K$ with
+\begin{equation}\label{amp:rank}
+ \rk(X-uI)\le n-k-1.
+\end{equation}
+Indeed, its minimal polynomial splits into at most $D$ linear factors
+counted with multiplicity. The nullity of a product is at most the sum
+of the nullities of its factors, by restriction of the left factor to
+the image of the right factor. If all shifts had nullity at most $k$,
+the zero matrix $\mu_X(X)$ would have nullity at most $kD<n$.
+
+For each $z\in K$ choose such a shift for $A(z)$. Since $K$ is infinite,
+some rank $p\le n-k-1$ occurs for infinitely many $z$. We have $p>0$,
+since a polynomial matrix that is scalar at infinitely many points has
+only scalar coefficients. For $m\ge s$ choose distinct points
+$z_0,\ldots,z_m$ of rank $p$ after the chosen shifts $u_0,\ldots,u_m$.
+Define
+\[
+ c_i=\prod_{a\ne i}(z_i-z_a)^{-1},\qquad
+ Y_i=c_i\bigl(A(z_i)-u_iI\bigr).
+\]
+Comparing coefficients of $z^m$ in the interpolation formula for $z^b$
+gives $\sum_i c_i z_i^b=0$ for $0\le b<m$. The unital algebra generated by
+the $Y_i$ contains the values $A(z_i)$ and hence, by interpolation, all
+coefficients of $A(z)$. Thus it equals $M_n(K)$.
+
+Factor $Y_i=C_iB_i$ through $K^p$ with $B_i$ surjective and $C_i$
+injective. On $K^N=\bigoplus_{i=0}^m K^p$, where $N=(m+1)p$, take $P$
+to act by $z_i I_p$ on the $i$th summand. Let $B$ have block rows $B_i$
+and $C$ have block columns $C_i$. Then
+\[
+ H_j=\sum_{i=0}^m z_i^j Y_i\in V.
+\]
+The coefficient matrix $(z_i^j)_{0\le j,i\le m}$ is invertible by
+interpolation, so the moments generate $M_n(K)$. The pair $P,Q$ also
+generates. Indeed, the projections onto the summands are polynomials
+in $P$. Applying them on either side of $BXC\in\mathcal A$ isolates
+the $(i,a)$ block $B_iXC_a$. As $X$ varies this block ranges over
+$M_p(K)$, by the surjectivity of $B_i$ and the injectivity of $C_a$.
+
+If $j+1<t$, then $j+s<m$. The sums $\sum_i c_i z_i^{j+b}$ vanish
+for $0\le b\le s$, so $H_j$ is scalar. Choose $w$ as in
+\eqref{amp:compress} with $CwB\notin L_{\ell-1}$ and $|w|\le\lambda$.
+Its product of moments must contain at least $\ell$ nonscalar factors,
+each with $j_i+1\ge t$. Consequently
+\[
+ (m+1-s)\ell\le \lambda+1\le(\alpha+\varepsilon)(m+1)p+1
+\]
+for every fixed $\varepsilon>0$ and all sufficiently large $m$.
+Dividing by $m+1$ and letting first $m\to\infty$ and then
+$\varepsilon\downarrow0$ gives $\ell\le\alpha p$, proving
+\eqref{amp:shift}.
+
+\subsection{A block companion matrix}
+
+For the weighted estimate take $m\ge 2s$ and $N=(m+1)n$. Denote the
+coordinate inclusions and projections of the $m+1$ copies of $K^n$
+by $E_i$ and $F_i$, respectively, with indices from $0$ to $m$.
+Set $A_i=0$ for $i>s$. Define $P$ by
+\[
+ PE_i=E_{i+1}+E_0 A_{m-i}\quad(0\le i\le m),\qquad E_{m+1}=0,
+ \qquad B=E_0,\quad C=F_m.
+\]
+The generating series of the moments is
+\begin{equation}\label{amp:series}
+ \sum_{j\ge 0}H_j z^j
+ =F_m(I-zP)^{-1}E_0
+ =z^m\bigl(I-R(z)\bigr)^{-1},
+ \qquad R(z)=\sum_{i=0}^s A_i z^{m+1-i}.
+\end{equation}
+Indeed, the block rows $Z_i$ of $(I-zP)^{-1}E_0$ satisfy
+$Z_i=z^iZ_0$ and $Z_0=I+R(z)Z_0$. This argument takes place in
+formal power series.
+
+Every term of $R$ has degree at least $t$, and $2t>m+1$. Thus in
+the expansion $I+R+R^2+\cdots$ only $R$ contributes to degrees
+$m+1-i$ for $0\le i\le s$. In particular $H_{2m+1-i}=A_i$, so the
+moments generate $M_n(K)$. It follows that $E_0XF_m\in\mathcal A$
+for all $X$. Successive left multiplications by $P$ and subtraction
+of the terms $E_0 A_{m-i}XF_m$ give every $E_iXF_m$.
+Since $F_mP^{m-a}=F_a$ for $0\le a\le m$, the algebra contains
+every $E_iXF_a$, proving generation by the pair.
+
+There are two bounds on the length needed for an individual moment.
+First, $H_j=0$ for $j<m$, and for $j\ge m$ the expansion of
+\eqref{amp:series} gives
+\[
+ H_j\in L_{\lfloor(j-m)/t\rfloor}.
+\]
+Indeed, each coefficient of $R^b$ belongs to $L_b$ and $R^b$ has
+no terms of degree less than $bt$. Second, all $H_j$ lie in $L_d$.
+To see this, evaluate the rational matrix on the right of
+\eqref{amp:series} at any $x\in K$ such that $I-R(x)$ is
+invertible. This excludes only finitely many points since the determinant
+at zero is one. The matrix $I-R(x)$ belongs to $V$, so its inverse
+is a polynomial in it of degree at most $D-1$, by its minimal
+polynomial. Hence $x^m(I-R(x))^{-1}\in L_d$. Applying any linear
+functional annihilating $L_d$ to the right side of \eqref{amp:series}
+now gives a rational function vanishing at infinitely many points.
+It is identically zero, and its coefficients at zero vanish as well.
+This proves the second bound.
+
+For each nonzero $H_j$, taking
+$b=\min\{d,\lfloor(j-m)/t\rfloor\}$ therefore gives
+\[
+ H_j\in L_b,\qquad b\le d,\qquad t(b+1)\le j+1.
+\]
+Fix $h$ with $L_h$ proper and take $w$ as in \eqref{amp:compress}
+with $|w|\le\lambda$ and $CwB\notin L_h$. Each factor in this product
+is nonzero. If $b_i$ are the corresponding bounds and $b=\sum_i b_i$,
+then $CwB\in L_b$, so $b\ge h+1$. Also $b\le rd$, whence
+$r\ge\lceil(h+1)/d\rceil$. Summing the weight inequalities yields
+\[
+ (m+1-s)\left(h+1+\left\lceil\frac{h+1}{d}\right\rceil\right)
+ \le t(b+r)\le |w|+1\le\lambda+1.
+\]
+The upper bound on $\lambda$ for $N=(m+1)n$, followed by the same
+two limits as before, gives \eqref{amp:weighted}. Taking $h=\ell-1$
+completes the proof.\hfill$\square$
+
+\section{The finite bounds}\label{sec:conclusion}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The case $n=1$ follows from $W_0(S)=M_1(F)$. Let $n\ge2$.
+By scalar extension we work over $K=\overline F$.
+Proposition~\ref{prop:preliminary} gives
+$\ell(S)<(3/\sqrt2)n+1$, in particular for every generating pair.
+Thus Proposition~\ref{prop:transfer} applies with
+$\alpha=3/\sqrt2$ and with every larger constant.
+
+If $\ell(S)\le 2n-2$, the first assertion follows since $2<3/\sqrt2$.
+Assume, therefore, that
+\begin{equation}\label{eq:failure}
+                    \ell(S)\ge 2n-1.
+\end{equation}
+By Proposition~\ref{prop:degree}, $3\le D\le n/2$. In particular
+$D<n$, so \eqref{amp:shift} with $k=1$ gives
+\[
+                \ell(S)\le (3/\sqrt2)(n-2)<(3/\sqrt2)n-2.
+\]
+This proves \eqref{eq:main}.
+
+To locate the possible orders in \eqref{eq:failure}, use the rational
+upper estimate $3/\sqrt2<1061/500$. The choice avoids any rounding
+of an irrational number. Put $d=D-1$. Since $4d\le 2n-4$, the
+ceiling in \eqref{amp:weighted} at $h=2n-2$ is at least five. Hence
+\[
+            2n+4\le 2n-1+\left\lceil\frac{2n-1}{d}\right\rceil
+                    \le\frac{1061}{500}n.
+\]
+Thus $61n\ge 2000$, so $n\ge33$. If $2D<n$, we can use $k=2$
+in \eqref{amp:shift}, giving
+\[
+                 2n-1\le\frac{1061}{500}(n-3),
+                 \qquad 61n\ge2683.
+\]
+This is impossible for $n\le43$. Consequently any failure with
+$n\le43$ requires $n=2D$ and $n\ge33$. Such an order is even and
+at least $34$, proving both remaining assertions.
+\end{proof}
+
+\section{Formal verification}\label{sec:formal}
+
+The accompanying Lean~4 development proves the three upper bounds
+for arbitrary fields and arbitrary generating sets. The assumption
+\texttt{[NeZero n]} specifies a positive order, and
+$\texttt{Algebra.adjoin}\ F\ S=\top$ expresses unital generation.
+In the namespace \texttt{MatrixLength}, the definitions
+\texttt{words S k} and \texttt{length S} represent $W_k(S)$ and
+$\ell(S)$. The three declarations in \texttt{MatrixLength.lean} are
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Hypothesis on $n$ & Declaration in \texttt{MatrixLength}\\
+\hline
+$n\ge1$ & \texttt{length\_le\_linear}\\
+$n\le33$ & \texttt{length\_le\_of\_dim\_le\_33}\\
+$n\le43$, $n$ odd & \texttt{length\_le\_of\_odd\_dim\_le\_43}\\
+\hline
+\end{tabular}
+\end{center}
+
+The development is organized by mathematical construction.
+The modules under \texttt{Linear} and \texttt{Orbit} establish the
+preliminary estimate. Those under \texttt{Degree} and
+\texttt{Amplification} treat the degree restriction and the transfer
+to pairs. The module \texttt{Bounds} combines the four parts.
+
+The formal and written proofs share the main estimates. Some
+intermediate arguments differ. In Proposition~\ref{prop:transition}
+we used a generic singularity and a count of parameters. The formal
+proof obtains the rank inequality by specializing a block construction
+and realizing matrix units. The formal proof also uses rational
+upper bounds for $3/\sqrt2$ and derives
+$2(\ell(S)+2)^2\le 9n^2$ before passing to the real inequality.
+Thus the formal verification establishes the three conclusions of
+Theorem~\ref{thm:main} independently of the parameter counts in
+Section~\ref{sec:action}.
+
+The source files are supplied in the ancillary directory
+\texttt{anc}. With Git and the Lean toolchain manager installed,
+run the following commands from the directory containing
+\texttt{lakefile.toml}. The project specifies Lean~4.36.0
+and Mathlib~4.36.0.
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean -DwarningAsError=true Check.lean
+\end{verbatim}
+The last command reports the axioms of each declaration and rejects
+dependencies outside \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}.
+
+\section*{Use of generative AI}
+GPT-6.3 Astra generated nearly all the mathematical ideas in this paper,
+wrote the Lean~4 code and drafted the manuscript. The authors periodically
+suggested new lines of inquiry and steered the model away from approaches
+they considered less promising.
+
+\begingroup
+\raggedright
+\linespread{0.96}
+\bibliographystyle{abbrv}
+\bibliography{references}
+\endgroup
+\end{document}
