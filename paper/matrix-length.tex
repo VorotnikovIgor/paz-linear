@@ -1691,11 +1691,11 @@ Thus the formal verification establishes the three conclusions of
 Theorem~\ref{thm:main} independently of the parameter counts in
 Section~\ref{sec:action}.
 
-The source files are supplied in the ancillary directory
-\texttt{anc}. With Git and the Lean toolchain manager installed,
-run the following commands from the directory containing
-\texttt{lakefile.toml}. The project specifies Lean~4.36.0
-and Mathlib~4.36.0.
+The Lean sources are available at
+\url{https://github.com/VorotnikovIgor/paz-linear}
+and in the ancillary directory \texttt{anc}. The project uses Lean~4.36.0
+and Mathlib~4.36.0. With Git and \texttt{elan} installed, run these commands in the directory
+containing \texttt{lakefile.toml}.
 \begin{verbatim}
 lake exe cache get
 lake build
